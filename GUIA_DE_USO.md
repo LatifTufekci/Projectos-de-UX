@@ -112,10 +112,39 @@ Tienes dos formas de colocarlo en Plesk, las dos funcionan:
   La web se abre en `https://tudominio.com/academia/`.
 
 En ambos casos los enlaces, el login, el panel y los assets funcionan sin cambios,
-porque `config/database.php` detecta la ruta con `DOCUMENT_ROOT`.
+porque `config/database.php` detecta la ruta automaticamente a partir del **nombre
+de la carpeta** del proyecto dentro de la URL.
+
+**Ejemplo real:** subiendo a `httpdocs/academia` y abriendo
+`https://tudominio.com/academia/` -> se detecta `URL_RAIZ = /academia/` y todo
+(CSS, JS, login, panel) carga bien.
+
+**Si en algun servidor fallara la deteccion**, abre `config/database.php` y
+descomenta la linea de la ruta manual, poniendo tu carpeta:
+```php
+$URL_RAIZ_MANUAL = '/academia/';
+```
 
 > Consejo de seguridad: en producción crea un usuario de MySQL propio (no `root`)
 > con contraseña, y ponlo en `config/database.php`.
+
+### Proteccion de archivos (acceso directo por URL)
+
+Cada proyecto incluye archivos `.htaccess` que **bloquean (error 403)** el acceso
+directo escribiendo la URL a las carpetas sensibles:
+
+- `config/`  (datos de conexion a la base de datos)
+- `sql/`     (copia de la base de datos)
+- `includes/`
+- `src/repositorios/`
+
+Las paginas de `public/` y `src/auth/` siguen accesibles (son las que se usan),
+y PHP puede seguir incluyendo los archivos protegidos con `require` sin problema.
+
+> **Sobre el CSS y el JS:** los archivos de `assets/` (estilos.css, app.js) **no se
+> pueden bloquear**, porque el navegador los descarga con la misma URL para poder
+> mostrar la pagina con estilos. Es normal y no es un fallo de seguridad: el CSS y
+> el JS de cualquier web son publicos (no contienen contraseñas ni datos privados).
 
 ---
 

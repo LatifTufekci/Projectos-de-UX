@@ -1,0 +1,10 @@
+# Bloquear el acceso directo por URL a esta carpeta.
+# (PHP sigue pudiendo incluir estos archivos con require; esto solo
+#  impide abrirlos escribiendo la direccion en el navegador.)
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

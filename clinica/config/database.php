@@ -12,19 +12,33 @@ define('DB_USUARIO', 'root');
 define('DB_PASSWORD', '');
 
 // ----------------------------------------------------------------
-// URL base DETECTADA AUTOMATICAMENTE
-// Asi los enlaces funcionan tanto en local (carpeta /Projeler/clinica)
-// como en un servidor real (dominio en la raiz o en una subcarpeta).
+// URL base del proyecto.
+// Normalmente se detecta sola usando el nombre de la carpeta dentro
+// de la URL, asi funciona tanto en local (/Projeler/clinica/) como
+// en el servidor (/clinica/).
+//
+// Si en tu servidor fallara, descomenta la linea de abajo y escribe
+// la ruta a mano (tiene que empezar y terminar con barra /):
+// $URL_RAIZ_MANUAL = '/clinica/';
 // ----------------------------------------------------------------
-$carpetaProyecto = str_replace('\\', '/', dirname(__DIR__));          // .../clinica
-$raizDocumento   = str_replace('\\', '/', rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/'));
-
-$subruta = '';
-if ($raizDocumento !== '' && stripos($carpetaProyecto, $raizDocumento) === 0) {
-    $subruta = substr($carpetaProyecto, strlen($raizDocumento));      // /Projeler/clinica  o  ''
+if (!empty($URL_RAIZ_MANUAL)) {
+    $urlRaiz = $URL_RAIZ_MANUAL;
+} else {
+    // Nombre de la carpeta del proyecto (la carpeta que contiene a /config)
+    $nombreProyecto = basename(dirname(__DIR__));            // p.ej. clinica
+    // Ruta de la pagina que se esta ejecutando dentro del dominio
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    // Buscamos la carpeta del proyecto dentro de esa ruta
+    $pos = strpos($script, '/' . $nombreProyecto . '/');
+    if ($pos !== false) {
+        $urlRaiz = substr($script, 0, $pos + strlen($nombreProyecto) + 2);
+    } else {
+        // El proyecto esta directamente en la raiz del dominio
+        $urlRaiz = '/';
+    }
 }
 
-define('URL_RAIZ', rtrim($subruta, '/') . '/');   // termina siempre en /
+define('URL_RAIZ', $urlRaiz);             // termina siempre en /
 define('BASE_URL', URL_RAIZ . 'public/');
 define('URL_ASSETS', URL_RAIZ . 'assets/');
 define('URL_SRC', URL_RAIZ . 'src/');
