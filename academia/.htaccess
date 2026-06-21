@@ -1,0 +1,5 @@
+# La pagina de inicio (landing) por defecto
+DirectoryIndex index.php
+
+# Evitar que se listen las carpetas en el servidor real
+Options -Indexes
